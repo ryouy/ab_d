@@ -14,7 +14,7 @@ const progress=extra=>res.json({...extra,completed:s.completed,token:token(s)});
 if(b.action==='resume')return progress({});
 if(b.action==='weekday'){if(b.answer!==4)return res.status(400).json({error:'違います。もう一度考えてみよう。'});complete('weekday');return progress({})}
 if(b.action==='video'){if(typeof b.answer!=='string'||b.answer.trim().normalize('NFKC')!=='朝イチ')return res.status(400).json({error:'違います。もう一度確認してください。'});complete('video');return progress({})}
-if(b.action==='timer'){if(b.centiseconds!==1125)return res.status(400).json({error:'11.25秒を目指して再挑戦！'});complete('timer');return progress({})}
+if(b.action==='timer'){if(!Number.isInteger(b.centiseconds)||Math.abs(b.centiseconds-1125)>10)return res.status(400).json({error:'11.25秒を目指して再挑戦！'});complete('timer');return progress({})}
 if(b.action==='finish'){if(!['weekday','video','quiz','male','female','timer'].every(x=>s.completed.includes(x)))return res.status(403).json({error:'全クエストをクリアしてください'});return progress({done:true})}
 if(b.action==='asset'){const env={male:'REF_MALE',female:'REF_FEMALE',genie:'GENIE_IMAGE'}[b.name];if(!env||!process.env[env])return res.status(404).json({error:'画像が未設定です'});return res.json({image:process.env[env]})}
 if(b.action==='quiz'){
