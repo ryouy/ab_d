@@ -8,7 +8,7 @@ async function ai(messages){const r=await fetch('https://api.openai.com/v1/chat/
 module.exports=async(req,res)=>{res.setHeader('Cache-Control','no-store');if(req.method!=='POST')return res.status(405).end();if(!key())return res.status(503).json({error:'APIキー未設定'});const b=req.body||{};const ip=String(req.headers['x-forwarded-for']||'').split(',')[0];const now=Date.now();for(const [k,v] of limits)if(v.until<now)limits.delete(k);let lim=limits.get(ip)||{n:0,until:now+3600000};if(++lim.n>100)return res.status(429).json({error:'利用上限に達しました'});limits.set(ip,lim);
 try{if(b.action==='unlock'){if(b.pin!=='1125')return res.status(403).json({error:'数字が違います'});return res.json({token:token({stage:-1,n:0,history:[],exp:now+7200000})})}
 const s=read(b.token||'');if(!s)return res.status(403).json({error:'最初からやり直してください'});
-if(b.action==='video'&&s.stage===-1){if(typeof b.answer!=='string'||b.answer.trim().normalize('NFKC')!=='エビ天')return res.status(400).json({error:'違います。もう一度確認してください。'});s.stage=0;return res.json({token:token(s)})}
+if(b.action==='video'&&s.stage===-1){if(typeof b.answer!=='string'||b.answer.trim().normalize('NFKC')!=='朝イチ')return res.status(400).json({error:'違います。もう一度確認してください。'});s.stage=0;return res.json({token:token(s)})}
 if(s.stage===-1)return res.status(403).json({error:'動画クイズをクリアしてください'});
 if(b.action==='asset'){const env={male:'REF_MALE',female:'REF_FEMALE',genie:'GENIE_IMAGE'}[b.name];if(!env||!process.env[env])return res.status(404).json({error:'画像が未設定です'});return res.json({image:process.env[env]})}
 if(b.action==='quiz'&&s.stage===0){
